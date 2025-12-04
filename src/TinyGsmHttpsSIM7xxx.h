@@ -96,6 +96,11 @@ public:
     {
         thisModem().sendAT("+SHDISC");
         thisModem().waitResponse(3000);
+
+        // PATCH: Reset body read state to fix "0 bytes on Request #2+" bug
+        // When ending a session, clean up state so the next session starts fresh
+        _bodyOffset = 0;
+        _bodyLength = 0;
     }
 
     bool https_set_url(const String    &url,
