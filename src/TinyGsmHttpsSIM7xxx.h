@@ -27,7 +27,7 @@ enum HttpMethod {
 };
 
 #define TINYGSM_MODEM_HTTPS_NO_HEADER
-#define TINYGSM_SIM7XXX_HTTP_BODY_MAX_LEN 1024
+#define TINYGSM_SIM7XXX_HTTP_BODY_MAX_LEN 4096
 
 template <class modemType, ModemPlatform platform>
 class TinyGsmHttpsSIM7xxx
@@ -66,8 +66,7 @@ public:
         thisModem().sendAT("+SHCHEAD");
         thisModem().waitResponse();
 
-        // max 1024 bytes
-        thisModem().sendAT("+SHCONF=\"BODYLEN\",1024");
+        thisModem().sendAT("+SHCONF=\"BODYLEN\",", TINYGSM_SIM7XXX_HTTP_BODY_MAX_LEN);
         thisModem().waitResponse();
 
         // max 350 bytes
@@ -290,7 +289,7 @@ public:
     int https_post(const char *payload, size_t size, uint32_t inputTimeout = 10000)
     {
         if (size > TINYGSM_SIM7XXX_HTTP_BODY_MAX_LEN) {
-            log_e("SIM7XXX max body length is 1024 bytes");
+            log_e("SIM7XXX max body length is %d bytes", TINYGSM_SIM7XXX_HTTP_BODY_MAX_LEN);
             return -1;
         }
         if (payload == NULL || size == 0) {
